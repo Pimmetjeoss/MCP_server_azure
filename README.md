@@ -1,0 +1,109 @@
+# Quick Start
+
+### Running the MCP server
+
+Run your MCP server locally:
+
+```bash
+pnpm exec nx start example-azure-functions-ts
+```
+
+### Testing with the MCP Inspector
+
+Run the MCP Inspector locally:
+
+```bash
+npx -y @modelcontextprotocol/inspector@latest
+```
+
+Then, connect to your MCP server using Streamable HTTP transport (default URL: `http://localhost:7071/mcp`).
+
+## Project Structure
+
+```
+example-azure-functions-ts/
+├── src/
+│   ├── index.ts              # Azure Functions entry point
+│   └── server.ts             # MCP server implementation
+├── host.json                 # Azure Functions host configuration
+├── local.settings.json       # Azure Functions local settings
+├── tsconfig.json
+├── package.json
+└── README.md
+```
+
+## Adding Features
+
+### Tools
+
+Tools provide executable functions to LLMs:
+
+```typescript
+server.registerTool(
+  "my_tool",
+  {
+    title: "My Tool",
+    description: "What this tool does",
+    inputSchema: { param: z.string() },
+  },
+  ({ param }) => ({
+    content: [
+      {
+        type: "text",
+        text: `Result for ${param}`,
+      },
+    ],
+  }),
+);
+```
+
+### Resources
+
+Resources expose data and content to LLMs:
+
+```typescript
+server.registerResource(
+  "my_resource",
+  "resource://my-resource",
+  {
+    title: "My Resource",
+    description: "What this resource does",
+    mimeType: "text/plain",
+  },
+  (uri) => ({
+    contents: [
+      {
+        uri: uri.href,
+        text: "Content of my resource",
+      },
+    ],
+  }),
+);
+```
+
+### Prompts
+
+Prompts are reusable templates for interacting with LLMs:
+
+```typescript
+server.registerPrompt(
+  "my_prompt",
+  {
+    title: "My Prompt",
+    description: "What this prompt does",
+    argsSchema: { arg: z.string() },
+  },
+  ({ arg }) => ({
+    messages: [
+      {
+        role: "user",
+        content: {
+          type: "text",
+          text: `Prompt with ${arg}`,
+        },
+      },
+    ],
+  }),
+);
+```
+
